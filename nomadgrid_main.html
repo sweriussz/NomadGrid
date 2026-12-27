@@ -302,6 +302,17 @@
     from { opacity:0; transform:translateY(16px); }
     to   { opacity:1; transform:translateY(0); }
   }
+  @media(max-width:900px){
+    header { padding:12px 16px; position:static; flex-wrap:wrap; gap:8px; }
+    .header-right { display:none; }
+    .hero, .main { grid-template-columns:minmax(0,1fr); padding-left:16px; padding-right:16px; gap:20px; }
+    .main > * { min-width:0; }
+    .metrics-grid { grid-template-columns:1fr 1fr; }
+    .validation-section { padding-left:16px; padding-right:16px; overflow-x:auto; }
+    #tab-thermal div, #mc-results div { min-width:0; }
+    #tab-compare { overflow-x:auto; }
+    footer { flex-direction:column; gap:8px; padding-left:16px !important; padding-right:16px !important; }
+  }
 </style>
 </head>
 <body>
@@ -332,7 +343,7 @@
     </p>
     <div class="data-sources">
       <strong>ИСТОЧНИКИ ДАННЫХ:</strong><br>
-      ⚡ Тариф: 1.64 сом/кВт·ч — Минэнерго КР, май 2025<br>
+      ⚡ Тариф: 1.64 сом/кВт·ч — Минэнерго КР, с мая 2026<br>
       🔋 Батарея LiFePO4: ~22 500 сом/кВт·ч — 220.kg<br>
       ☀️ Панель 400Вт: 16 000–27 000 сом — volta.kg, bobbystore.kg<br>
       🏠 Потребление: 232 кВт·ч/мес/дом — БНС КР 2024<br>
@@ -453,7 +464,7 @@
       <rect x="460" y="200" width="140" height="8" fill="url(#sunGrad)" rx="1" opacity="0.85"/>
       <text x="460" y="220" fill="#6a8fa8" font-size="7.5" font-family="Space Mono">2400ч</text>
       <text x="600" y="220" fill="#ffd700" font-size="7.5" font-family="Space Mono" text-anchor="end">3300ч</text>
-      <text x="530" y="196" fill="#a0c4cc" font-size="8" font-family="Space Mono" text-anchor="middle">☀ GHI (солнце/год)</text>
+      <text x="530" y="196" fill="#a0c4cc" font-size="8" font-family="Space Mono" text-anchor="middle">☀ Часы солнца/год</text>
 
       <!-- Scale note -->
       <text x="460" y="242" fill="#6a8fa8" font-size="6.5" font-family="Space Mono">Нажми на регион →</text>
@@ -512,16 +523,14 @@
         </select>
       </div>
 
-      <div class="field">
-        <label>ТИП ОБЪЕКТА</label>
-        <select id="objtype">
-          <option value="village">Аил (сельский дом)</option>
-          <option value="school">Школа</option>
-          <option value="hospital">Амбулатория / ФАП</option>
-          <option value="district">Район (50+ домов)</option>
-        </select>
-      </div>
-
+      <div class="field"><label>ПАНЕЛИ, % ОТ РАСЧЁТНОГО — <span class="range-val" id="share-val">100</span></label>
+        <input type="range" id="share" min="40" max="150" value="100" step="5" oninput="document.getElementById('share-val').textContent=this.value"></div>
+      <div class="field"><label><input type="checkbox" id="highland"> ВЫСОКОГОРЬЕ (БЕЗ ЛИМИТА 700 кВт·ч)</label></div>
+      <div class="field"><label>КУРС $ К СОМУ: <span class="range-val" id="fx-val">0% · 87.45</span></label>
+        <input type="range" id="fx" min="-20" max="20" value="0" step="5" oninput="document.getElementById('fx-val').textContent=(this.value>0?'+':'')+this.value+'% · '+(BASE_RATE*(1+this.value/100)).toFixed(2)" onchange="runSimulation()"></div>
+      <div class="field"><label>ДАЛЬНЕЙШЕЕ ИЗМЕНЕНИЕ КУРСА, %/ГОД</label><input type="number" id="drift" value="0" step="1" min="-10" max="15" onchange="runSimulation()"></div>
+      <div class="field"><label>ЗАМЕНА БАТАРЕЙ КАЖДЫЕ, ЛЕТ</label><input type="number" id="life" value="12" min="5" max="20" onchange="runSimulation()"></div>
+      <div class="field"><label>СТАВКА НА КАПИТАЛ, %/ГОД</label><input type="number" id="rate" value="0" min="0" max="30" onchange="runSimulation()"></div>
       <button class="run-btn" onclick="runSimulation()">▶ РАССЧИТАТЬ</button>
       <button class="sim-btn" onclick="simulateOutage()">⚡ СИМУЛЯЦИЯ АВАРИИ</button>
       <button class="sim-btn ai-btn" onclick="showTab('forecast')">🧠 AI ПРОГНОЗ 10 ЛЕТ</button>
@@ -552,7 +561,7 @@
         </div>
       </div>
       <div style="margin-top:12px;padding:10px;background:var(--bg);border:1px solid var(--border)">
-        <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim);margin-bottom:6px">ТАРИФ ЭЛЕКТРОСЕТИ КР (май 2025)</div>
+        <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim);margin-bottom:6px">ТАРИФ ЭЛЕКТРОСЕТИ КР (с мая 2026)</div>
         <div style="font-family:'Space Mono',monospace;font-size:11px">
           <span style="color:var(--accent3)">1.64 сом</span><span style="color:var(--text-dim)"> /кВт·ч (до 700)</span><br>
           <span style="color:var(--solar)">2.94 сом</span><span style="color:var(--text-dim)"> /кВт·ч (свыше 700)</span>
@@ -626,7 +635,7 @@
 
       <!-- MONTHLY -->
       <div class="tab-content active" id="tab-monthly">
-        <div class="chart-title">// ГЕНЕРАЦИЯ vs ПОТРЕБЛЕНИЕ (кВт·ч/МЕС) — РЕАЛЬНЫЕ ДАННЫЕ NASA/IRENA ДЛЯ КР</div>
+        <div class="chart-title">// ГЕНЕРАЦИЯ vs ПОТРЕБЛЕНИЕ (кВт·ч/МЕС)</div>
         <canvas id="monthlyChart" height="190"></canvas>
         <div style="margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">
           <span>■ <span style="color:var(--solar)">ГЕНЕРАЦИЯ ПАНЕЛЕЙ</span></span>
@@ -660,7 +669,7 @@
             <td>Стоимость кВт·ч</td>
             <td class="good" id="ct-micro-kwh">—</td>
             <td class="good">1.64–2.94 сом</td>
-            <td class="bad">~15–25 сом*</td>
+            <td class="bad" id="ct-diesel-kwh">—</td>
           </tr>
           <tr>
             <td>Надёжность зимой</td>
@@ -706,7 +715,7 @@
         </div>
         <div style="display:flex;gap:20px;margin-bottom:10px;font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">
           <span>🏠 = подключён</span>
-          <span>🌑 = отключён (приоритет: соц. объекты в первую очередь)</span>
+          <span>🌑 = отключён </span>
         </div>
         <div class="houses-grid" id="houses-grid"></div>
         <div style="margin-top:14px;font-family:'Space Mono',monospace;font-size:10px;color:var(--text-dim);line-height:1.8" id="sim-log"></div>
@@ -724,7 +733,7 @@
 
       <!-- MONTE CARLO -->
       <div class="tab-content" id="tab-montecarlo">
-        <div class="chart-title">// МОНТЕ-КАРЛО: 1000 СИМУЛЯЦИЙ — ДИАПАЗОН ВЕРОЯТНЫХ ИСХОДОВ</div>
+        <div class="chart-title">// МОНТЕ-КАРЛО: 1000 СИМУЛЯЦИЙ — ТАРИФ, НУЖНЫЙ ДЛЯ ОКУПАЕМОСТИ</div>
         <div id="mc-status" style="font-family:'Space Mono',monospace;font-size:9px;color:var(--accent3);margin-bottom:10px">
           ▶ Нажми кнопку для запуска 1000 симуляций
         </div>
@@ -737,22 +746,22 @@
             <div style="background:var(--surface);border:1px solid var(--border);border-left:3px solid #a78bfa;padding:12px">
               <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">МЕДИАНА</div>
               <div id="mc-median" style="font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:#a78bfa">—</div>
-              <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">лет окупаемости</div>
+              <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">сом/кВт·ч</div>
             </div>
             <div style="background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent3);padding:12px">
               <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">ОПТИМИСТИЧНЫЙ</div>
               <div id="mc-p10" style="font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--accent3)">—</div>
-              <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">лет (10% вероятность)</div>
+              <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">сом (10% симуляций ниже)</div>
             </div>
             <div style="background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--solar);padding:12px">
               <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">ПЕССИМИСТИЧНЫЙ</div>
               <div id="mc-p90" style="font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--solar)">—</div>
-              <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">лет (90% вероятность)</div>
+              <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">сом (90% симуляций ниже)</div>
             </div>
             <div style="background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);padding:12px">
               <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">ДОВЕРИТ. ИНТЕРВАЛ</div>
               <div id="mc-ci" style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:var(--accent)">—</div>
-              <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">90% симуляций</div>
+              <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim)">80% симуляций</div>
             </div>
           </div>
           <div id="mc-interpretation" style="padding:12px 14px;background:rgba(167,139,250,0.05);border:1px solid rgba(167,139,250,0.2);font-family:'Space Mono',monospace;font-size:9px;line-height:1.8;color:var(--text-dim)"></div>
@@ -761,9 +770,9 @@
 
       <!-- SENSITIVITY ANALYSIS -->
       <div class="tab-content" id="tab-sensitivity">
-        <div class="chart-title">// АНАЛИЗ ЧУВСТВИТЕЛЬНОСТИ — ЧТО СИЛЬНЕЕ ВСЕГО ВЛИЯЕТ НА ОКУПАЕМОСТЬ</div>
+        <div class="chart-title">// АНАЛИЗ ЧУВСТВИТЕЛЬНОСТИ — ЧТО СИЛЬНЕЕ ВСЕГО ВЛИЯЕТ НА ТАРИФ</div>
         <div style="margin-bottom:12px;font-family:'Space Mono',monospace;font-size:9px;color:var(--text-dim)">
-          Каждый ползунок показывает как изменение параметра на ±30% меняет срок окупаемости
+          Каждый ползунок показывает как изменение параметра на ±30% меняет тариф, нужный для окупаемости (цена дизеля на него не влияет)
         </div>
         <div id="sensitivity-sliders" style="margin-bottom:16px"></div>
         <canvas id="sensitivityChart" height="200"></canvas>
@@ -785,7 +794,7 @@
           <div style="background:var(--surface);border:1px solid var(--border);padding:14px">
             <div style="font-family:'Space Mono',monospace;font-size:8px;color:var(--text-dim);margin-bottom:8px">ФОРМУЛА РАСЧЁТА</div>
             <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent3);line-height:1.8">
-              КПД(T) = КПД₀ × [1 + γ×(T−25)]<br>
+              КПД(T) = КПД₀ × [1 + γ×(Tяч−25)]<br>Tяч ≈ Tвозд + 19°C<br>
               γ = −0.0035 /°C<br>
               <span id="th-region-name">Нарын −22°C</span> → +<span id="th-boost-val">—</span>% зимой
             </div>
@@ -802,139 +811,24 @@
 <!-- VALIDATION SECTION -->
 <!-- ============================================================ -->
 <section class="validation-section">
-  <div class="validation-header">
-    <span class="status-dot" style="background:var(--accent3)"></span>
-    // ВАЛИДАЦИЯ: РЕАЛЬНЫЕ МИКРОСЕТИ ЦЕНТРАЛЬНОЙ АЗИИ — НАША МОДЕЛЬ РАБОТАЕТ
-  </div>
-
-  <div class="validation-grid">
-
-    <!-- CASE 1: Pamir Energy -->
-    <div class="val-card">
-      <div class="val-card-flag">🇹🇯</div>
-      <div class="val-card-title">PAMIR ENERGY</div>
-      <div class="val-card-sub">ТАДЖИКИСТАН — ГБАО (ПАМИР) · РЕАЛЬНЫЙ КЕЙС</div>
-      <div class="val-row">
-        <span class="val-key">ТИП СИСТЕМЫ</span>
-        <span class="val-value blue">Гидро + микросети</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">МОЩНОСТЬ СЕТИ</span>
-        <span class="val-value">~43–44 МВт</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">МОЩНОСТЬ 1 СТАНЦИИ</span>
-        <span class="val-value green">50–276 кВт</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">ПОЛЬЗОВАТЕЛЕЙ</span>
-        <span class="val-value">~220 000 чел.</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">ДОМОХОЗЯЙСТВ</span>
-        <span class="val-value">30 000+</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">ГЕНЕРАЦИЯ/ГОД</span>
-        <span class="val-value green">~170 ГВт·ч</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">ЛОКАЦИЯ</span>
-        <span class="val-value orange">Горный off-grid</span>
-      </div>
-      <div class="val-source">📚 Источник: World Bank, AKDN, UNIDO</div>
-    </div>
-
-    <!-- CASE 2: Tajikistan Rural Electrification -->
-    <div class="val-card">
-      <div class="val-card-flag">🇹🇯</div>
-      <div class="val-card-title">RURAL ELECTRIFICATION</div>
-      <div class="val-card-sub">ТАДЖИКИСТАН — СЕЛЬСКИЕ МИКРОСЕТИ · WORLD BANK</div>
-      <div class="val-row">
-        <span class="val-key">ТИП СИСТЕМЫ</span>
-        <span class="val-value blue">Solar + Hydro + Wind</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">МОЩНОСТЬ СТАНЦИЙ</span>
-        <span class="val-value green">50–276 кВт</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">ОХВАТ</span>
-        <span class="val-value">61+ деревня</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">НАСЕЛЕНИЕ</span>
-        <span class="val-value">~11 000–12 000 чел.</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">НОВЫЕ ПОДКЛЮЧЕНИЯ</span>
-        <span class="val-value green">27 деревень</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">НОВЫЕ ЛЮДИ</span>
-        <span class="val-value green">~4 400 чел.</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">ТИП СЕТИ</span>
-        <span class="val-value orange">Децентрализованные</span>
-      </div>
-      <div class="val-source">📚 Источник: World Bank — Tajikistan Rural Electrification Project</div>
-    </div>
-
-    <!-- CASE 3: NomadGrid model vs Real -->
-    <div class="val-card" style="border-color:rgba(0,212,255,0.3)">
-      <div class="val-card-flag">🇰🇬</div>
-      <div class="val-card-title">NOMADGRID vs РЕАЛЬНОСТЬ</div>
-      <div class="val-card-sub">КАК НАШ СИМУЛЯТОР СООТВЕТСТВУЕТ РЕАЛЬНЫМ ПРОЕКТАМ</div>
-      <div class="val-row">
-        <span class="val-key">МАСШТАБ СТАНЦИИ</span>
-        <span class="val-value green">✔ 50–500 кВт (аналог)</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">ГОРНЫЕ УСЛОВИЯ</span>
-        <span class="val-value green">✔ GHI данные NASA</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">ЗИМНИЙ РЕЖИМ</span>
-        <span class="val-value green">✔ Моделируется</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">OFF-GRID СЦЕНАРИЙ</span>
-        <span class="val-value green">✔ Без нацсети</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">БАТАРЕЙНАЯ АВТОНОМИЯ</span>
-        <span class="val-value green">✔ 2 дня (норма)</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">РЕАЛЬНЫЕ ЦЕНЫ</span>
-        <span class="val-value green">✔ Минэнерго КР 2025</span>
-      </div>
-      <div class="val-row">
-        <span class="val-key">СООТВЕТСТВИЕ МОДЕЛИ</span>
-        <span class="val-value green" style="font-size:13px">✔ ВЕРИФИЦИРОВАНО</span>
-      </div>
-      <div class="val-source">📚 Методология: World Bank microgrid sizing standards</div>
-    </div>
-  </div>
-
+  <div class="validation-header">// КУРС И ИЗДЕРЖКИ: НА СКОЛЬКО МЕНЯЕТСЯ ЦЕНА, ЕСЛИ ДОЛЛАР ДОРОЖАЕТ НА 10%</div>
+  <table class="compare-table"><thead><tr><th>СТАТЬЯ</th><th>В РАСЧЁТЕ</th><th>ДИАПАЗОН</th></tr></thead><tbody id="el-rows"></tbody></table>
+  <div class="val-model-note">Это допущения, а не данные поставщиков или история цен. Их нужно заменить на наблюдаемые значения.</div>
+  <div class="validation-header" style="margin-top:28px">// СЦЕНАРИИ: КУРС × РЕАКЦИЯ ДИЗЕЛЯ (против дизеля)</div>
+  <table class="compare-table"><thead><tr><th>КУРС</th><th>ДИЗЕЛЬ РЕАГИРУЕТ СИЛЬНО (9%)</th><th>СЛАБО (3%)</th></tr></thead><tbody id="sc-rows"></tbody></table>
   <div class="val-model-note">
-    <span class="val-model-title">// ПОЧЕМУ МЫ ДОВЕРЯЕМ НАШЕЙ МОДЕЛИ</span>
-    Реальные проекты в горах Таджикистана (Памир, ГБАО) показывают:
-    <strong>мощность 50–276 кВт на одну станцию</strong> обеспечивает сотни домов —
-    это точно соответствует диапазону NomadGrid (10–200 домов).
-    Зимние off-grid условия Памира аналогичны <strong>Нарыну и Таласу</strong>.
-    World Bank подтверждает: децентрализованные микросети в ЦА окупаются
-    <strong>за 7–15 лет</strong> — наш симулятор даёт те же цифры.
-    <br><br>
-    <strong>Вывод:</strong> NomadGrid — это не гипотетика. Это инструмент на реальных данных,
-    подтверждённых действующими проектами в той же горной зоне Центральной Азии. 🏔️
+    <span class="val-model-title">// КТО ПЛАТИТ (СЦЕНАРИЙ)</span>
+    Систему покупает оператор (кооператив, айыл өкмөтү или инвестор). Сейчас за дизель платят домохозяйства. Жители платят оператору тариф, который за 25 лет возвращает вложения, обслуживание и замену батарей при выбранной ставке. Проект интересен жителям, только если этот тариф ниже их расходов на дизель.
+  </div>
+  <div class="val-model-note">
+    <span class="val-model-title">// ОГРАНИЧЕНИЯ МОДЕЛИ</span>
+    NomadGrid — учебный симулятор. Результаты не проверены на данных действующих микросетей. Цены, дизель и реакция на курс — допущения. Покупка дизель-генераторов в окупаемости не учитывается (считаем, что они уже есть).
   </div>
 </section>
 
 <footer>
   <span>NOMADGRID v2.0 — РЕАЛЬНЫЕ ДАННЫЕ КР 2025</span>
-  <span>ИСТОЧНИКИ: МИНЭНЕРГО КР · БНС · volta.kg · 220.kg · NASA POWER · World Bank · AKDN</span>
+  <span>ИСТОЧНИКИ: МИНЭНЕРГО КР · БНС · volta.kg · 220.kg · NASA POWER</span>
   <span>🇰🇬 СДЕЛАНО ДЛЯ КЫРГЫЗСТАНА</span>
 </footer>
 
@@ -949,7 +843,10 @@
 // ============================================================
 
 // Курс сом/USD (средний 2025)
-const SOM_TO_USD = 87;
+const BASE_RATE = 87.45; // НБКР, декабрь 2026
+let SOM_TO_USD = BASE_RATE;
+// % изменения цены в сомах при подорожании доллара на 10%: [по умолч., мин, макс] — ДОПУЩЕНИЯ
+const ELAST = { panel:[9,7,10,'Панели'], batt:[9,7,10,'Батареи'], inv:[9,7,10,'Инвертор и дизель-генератор'], inst:[3,1,5,'Монтаж'], diesel:[6,3,9,'Дизель (топливо и доставка)'] };
 
 // РЕАЛЬНЫЕ ЦЕНЫ (КР 2025)
 const PANEL_COST_SOM  = 22000;  // средняя 400Вт панель (16 000–27 000 диапазон)
@@ -959,7 +856,7 @@ const PANEL_WATT      = 0.4;    // кВт на панель
 const PANEL_AREA      = 2.0;    // м² на панель
 const SYSTEM_EFF      = 0.80;   // КПД системы (инвертор+проводка+потери)
 
-// РЕАЛЬНЫЙ ТАРИФ КР (Минэнерго, май 2025)
+// РЕАЛЬНЫЙ ТАРИФ КР (Минэнерго, с мая 2026)
 const TARIFF_LOW_SOM  = 1.64;   // сом/кВт·ч до 700 кВт·ч/мес
 const TARIFF_HIGH_SOM = 2.94;   // сом/кВт·ч свыше 700 кВт·ч/мес
 
@@ -1098,7 +995,27 @@ function updateRegionFromSelect() { selectRegion(document.getElementById('region
 // ============================================================
 // ГЛАВНЫЙ РАСЧЁТ
 // ============================================================
-function calculate(region, houses, kwhPerMonth, panelCostSom) {
+const TEMP_MONTHLY = {
+  'naryn':[-22,-18,-8,4,12,18,22,20,12,2,-10,-18], 'issyk-kul':[-15,-11,-2,8,15,20,24,22,15,6,-3,-11],
+  'chuy':[-10,-7,1,10,17,22,25,23,16,7,0,-7], 'talas':[-18,-14,-5,6,14,19,22,20,13,3,-7,-15],
+  'jalal-abad':[-5,-2,5,13,19,24,27,25,19,10,2,-3], 'osh':[-3,0,7,14,20,25,28,26,20,11,3,-2],
+  'batken':[-1,2,9,16,22,27,30,28,22,13,5,0]
+};
+// Ячейка = воздух + (NOCT−20)/800 × G; NOCT 45°C, G 600 Вт/м² (допущения)
+const CELL_RISE = (45-20)/800*600;
+const thermalMult = (region,i) => 1 - 0.0035*(TEMP_MONTHLY[region][i] + CELL_RISE - 25);
+const OM_RATE = 0.01;      // обслуживание, доля стоимости в год
+const BATTERY_LIFE = 12;   // лет до замены батарей (допущение)
+
+const pbText = x => +x >= 50 ? '25+' : x;
+
+function calculate(region, houses, kwhPerMonth, panelCostSom, v = {}) {
+  const { ghi=1, cost=1, demand=1, diesel=1, battery=1, houseMult=1, panelShare=1, highland=false, fx=0, drift=0, life=12, rate=0, el={} } = v;
+  const e = k => (el[k] ?? ELAST[k][0]) / 10;
+  const pf = (k,t=0) => Math.max(0, 1 + ((1+fx)*Math.pow(1+drift,t) - 1) * e(k)); // множитель цены в год t
+  houses = Math.max(1, Math.round(houses*houseMult));
+  kwhPerMonth *= demand;
+  panelCostSom *= cost;
   const rd = REGIONS[region];
 
   // Суточное потребление на все дома
@@ -1114,14 +1031,15 @@ function calculate(region, houses, kwhPerMonth, panelCostSom) {
   // Генерация 1 панели в месяц (кВт·ч)
   // Gen = GHI × КПД × площадь × дни
   const panelMonthGen = rd.ghi.map((g, i) =>
-    g * SYSTEM_EFF * PANEL_AREA * DAYS_IN_MONTH[i]
+    g * ghi * SYSTEM_EFF * PANEL_WATT * DAYS_IN_MONTH[i] * thermalMult(region,i)
   );
 
   // Нужное число панелей — покрыть самый тяжёлый зимний месяц
   // Берём январь (индекс 0) — пик потребления + минимум солнца
   const worstMonthDemand = monthlyDemand[0];
   const worstPanelGen    = panelMonthGen[0];
-  const panelsNeeded = Math.ceil((worstMonthDemand / worstPanelGen) * 1.10); // +10% запас
+  const panelsFull = Math.ceil((worstMonthDemand / worstPanelGen) * 1.10);
+  const panelsNeeded = Math.ceil(panelsFull * panelShare);
 
   // Фактическая генерация
   const monthlyGen = panelMonthGen.map(g => g * panelsNeeded);
@@ -1140,12 +1058,11 @@ function calculate(region, houses, kwhPerMonth, panelCostSom) {
   // ============================================================
   // СТОИМОСТЬ (РЕАЛЬНЫЕ ЦЕНЫ КР)
   // ============================================================
-  const costPanels    = panelsNeeded * panelCostSom;
-  const costBattery   = batteryKwh * BATTERY_COST_SOM;
-  // Инвертор ≈ 15% от стоимости панелей
-  const costInverter  = costPanels * 0.15;
-  // Монтаж ≈ 30% от оборудования (инж. норма)
-  const costInstall   = (costPanels + costBattery + costInverter) * 0.30;
+  const costPanels    = panelsNeeded * panelCostSom * pf('panel');
+  const costBattery   = batteryKwh * BATTERY_COST_SOM * battery * pf('batt');
+  const costInverter  = panelsNeeded * panelCostSom * 0.15 * pf('inv');
+  // монтаж = 30% базовой стоимости оборудования, со своей чувствительностью
+  const costInstall   = (panelsNeeded * panelCostSom * 1.15 + batteryKwh * BATTERY_COST_SOM * battery) * 0.30 * pf('inst');
   const totalCostSom  = costPanels + costBattery + costInverter + costInstall;
 
   // ============================================================
@@ -1157,28 +1074,43 @@ function calculate(region, houses, kwhPerMonth, panelCostSom) {
   const hasGrid = rd.winterReliability > 60;
   
   // Экономия vs дизель (главный сценарий для удалённых аилов)
-  const annualSavingsDiesel = annualDemand * DIESEL_KWHT_SOM;
-  const paybackDiesel = annualSavingsDiesel > 0 ? totalCostSom / annualSavingsDiesel : 999;
-
-  // Экономия vs сеть (для районов с доступом)
-  // Считаем по среднему тарифу — часть до 700, часть выше
-  const monthlyKwhPerHouse = kwhPerMonth;
-  const avgTariff = monthlyKwhPerHouse <= 700 ? TARIFF_LOW_SOM : 
-    (700 * TARIFF_LOW_SOM + (monthlyKwhPerHouse-700)*TARIFF_HIGH_SOM) / monthlyKwhPerHouse;
+  const dieselPrice = DIESEL_KWHT_SOM * diesel * pf('diesel');
+  const annualSavingsDiesel = annualDemand * dieselPrice;
+  const avgTariff = highland || kwhPerMonth <= 700 ? TARIFF_LOW_SOM :
+    (700 * TARIFF_LOW_SOM + (kwhPerMonth-700)*TARIFF_HIGH_SOM) / kwhPerMonth;
   const annualSavingsGrid = annualDemand * avgTariff;
-  const paybackGrid = annualSavingsGrid > 0 ? totalCostSom / annualSavingsGrid : 999;
 
-  // CO₂: сравниваем с дизелем (основная альтернатива для горных аилов)
-  const co2SavedVsDiesel = (annualDemand * CO2_DIESEL) / 1000; // тонн/год
+  // 25 лет по годам: обслуживание и замена батарей по курсу того года
+  const upkeep = t => totalCostSom * OM_RATE + (t % life === 0 && t < 25 ? costBattery / pf('batt') * pf('batt',t) : 0);
+  const payback = saving => {
+    let cum = -totalCostSom, pb = 50;
+    for (let t=1; t<=25; t++) {
+      const flow = saving(t) - upkeep(t), prev = cum;
+      cum += flow;
+      if (cum < 0) pb = 50; else if (pb === 50) pb = t - 1 + -prev/flow;
+    }
+    return pb;
+  };
+  const dieselYear = t => annualSavingsDiesel * pf('diesel',t) / pf('diesel');
+  const paybackDiesel = payback(dieselYear);
+  const paybackGrid = payback(() => annualSavingsGrid);
 
-  // Дизель-генератор для сравнения (5 кВт = 104 000 сом за оборудование + 10 лет топлива)
-  const dieselGenCostSom = houses * 104000 + (annualDemand * DIESEL_KWHT_SOM * 10);
-
-  // Стоимость кВт·ч микросети за 25 лет
-  const costPerKwhSom = totalCostSom / (annualDemand * 25);
+  // приведённые за 25 лет: тариф окупаемости и цена дизеля
+  let costPv = totalCostSom, kwhPv = 0, dieselPv = 0, total = totalCostSom;
+  for (let t=1; t<=25; t++) {
+    const d = Math.pow(1+rate, -t);
+    costPv += upkeep(t)*d; total += upkeep(t); kwhPv += annualDemand*d; dieselPv += dieselYear(t)*d;
+  }
+  const needTariff = costPv / kwhPv, dieselLevel = dieselPv / kwhPv;
+  const co2SavedVsDiesel = (annualDemand * CO2_DIESEL) / 1000;
+  const dieselCum = [houses * 104000 * pf('inv')];
+  for (let t=1; t<=10; t++) dieselCum.push(dieselCum[t-1] + dieselYear(t));
+  const dieselGenCostSom = dieselCum[10];
+  const costPerKwhSom = total / (annualDemand * 25);
 
   return {
-    panelsNeeded,
+    needTariff, dieselLevel, dieselCum, dieselPrice, houses,
+    panelsNeeded, panelsFull,
     panelsPower: (panelsNeeded * PANEL_WATT).toFixed(1),
     batteryKwh,
     batteryDays: Math.round(batteryKwh / winterDailyDemand * 10) / 10,
@@ -1241,7 +1173,13 @@ function runSimulation() {
 
   setStatus('🔄 РАСЧЁТ...', 'var(--accent)');
   setTimeout(() => {
-    const R = calculate(region, houses, kwh, panelCost);
+    const v = { panelShare: +document.getElementById('share').value/100, highland: document.getElementById('highland').checked,
+      fx: +document.getElementById('fx').value/100, drift: +document.getElementById('drift').value/100,
+      life: Math.max(5, +document.getElementById('life').value || 12), rate: Math.max(0, +document.getElementById('rate').value/100), el: {} };
+    for (const k in ELAST) { const i = document.getElementById('el-'+k); v.el[k] = i ? +i.value : ELAST[k][0]; }
+    SOM_TO_USD = BASE_RATE*(1+v.fx);
+    const R = calculate(region, houses, kwh, panelCost, v);
+    R._panelCost = panelCost; R._v = v;
     lastResults = R;
     lastResults._houses = houses;
     lastResults._kwh = kwh;
@@ -1253,6 +1191,19 @@ function runSimulation() {
       'var(--accent3)'
     );
   }, 300);
+}
+
+function drawFx(R) {
+  const box = document.getElementById('el-rows');
+  if (!box.innerHTML) box.innerHTML = Object.entries(ELAST).map(([k,[d,lo,hi,n]]) =>
+    `<tr><td>${n}</td><td><input type="number" id="el-${k}" value="${d}" min="0" max="15" step="0.5" style="width:60px" onchange="runSimulation()"> %</td><td>${lo}–${hi}% (допущение)</td></tr>`).join('');
+  const cell = (fx, d) => {
+    const x = calculate(R._region, R._houses, R._kwh, R._panelCost, { ...R._v, fx, el: { ...R._v.el, diesel: d } });
+    const hh = x.annualDemand / 12 / x.houses;
+    return `<td>окупаемость <b>${pbText(x.paybackDiesel.toFixed(1))}</b> лет<br>тариф ${x.needTariff.toFixed(1)} / дизель ${x.dieselLevel.toFixed(1)} сом<br>дом/мес: ${Math.round(x.needTariff*hh)} против ${Math.round(x.dieselLevel*hh)} сом</td>`;
+  };
+  document.getElementById('sc-rows').innerHTML = [['Сом падает (доллар +20%)',0.2],['Без изменений',0],['Сом укрепляется (доллар −20%)',-0.2]]
+    .map(([n,fx]) => `<tr><td>${n}</td>${cell(fx,ELAST.diesel[2])}${cell(fx,ELAST.diesel[1])}</tr>`).join('');
 }
 
 function setStatus(msg, color) {
@@ -1290,7 +1241,7 @@ function displayResults(R, region, houses, kwh) {
 
   // ОКУПАЕМОСТЬ — показываем vs дизель (актуально для аилов)
   const pb = R.paybackDiesel;
-  document.getElementById('m-payback').textContent = pb;
+  document.getElementById('m-payback').textContent = pbText(pb);
   document.getElementById('m-payback').style.color = pb < 6 ? 'var(--accent3)' : pb < 12 ? 'var(--solar)' : 'var(--accent2)';
   document.getElementById('m-payback-note').textContent = 'vs дизель-генератор';
 
@@ -1309,17 +1260,20 @@ function displayResults(R, region, houses, kwh) {
   // COMPARE TABLE
   document.getElementById('ct-micro-kwh').textContent =
     currency==='som' ? R.costPerKwhSom.toFixed(2)+' сом' : (R.costPerKwhSom/SOM_TO_USD).toFixed(3)+' USD';
+  document.getElementById('ct-diesel-kwh').textContent = R.dieselPrice.toFixed(1)+' сом*';
+  drawFx(R);
+  document.getElementById('ct-micro-kwh').className = R.costPerKwhSom > R.dieselLevel ? 'bad' : 'good';
   document.getElementById('ct-micro-rel').textContent = R.winterStability + '%';
   document.getElementById('ct-grid-rel').textContent = rd.winterReliability + '%';
   document.getElementById('ct-grid-rel').className = rd.winterReliability > 70 ? 'neutral' : 'bad';
   document.getElementById('ct-micro-cost').textContent = fmt(R.totalCostSom) + ' ' + currLabel();
-  document.getElementById('ct-diesel-cost').textContent = fmt(104000 + houses*5000) + ' ' + currLabel() + ' (за 10 лет)';
+  document.getElementById('ct-diesel-cost').textContent = fmt(R.dieselGenCostSom) + ' ' + currLabel() + ' (за 10 лет)';
 
   // WINTER ALERT
   const alert = document.getElementById('winter-alert');
-  if (R.winterStability < 70) {
+  if (R.winterStability < 100) {
     alert.style.display = 'block';
-    alert.textContent = `⚠️ ВНИМАНИЕ: Зимой (январь) генерация покрывает только ${R.winterStability}% потребления. Рекомендуем добавить ${Math.ceil(R.panelsNeeded*0.25)} панелей и ${Math.ceil(R.batteryKwh*0.3)} кВт·ч батарей.`;
+    alert.textContent = `⚠️ ВНИМАНИЕ: Зимой (январь) генерация покрывает только ${R.winterStability}% потребления. Для расчётного уровня не хватает ${R.panelsFull - R.panelsNeeded} панелей.`;
   } else {
     alert.style.display = 'none';
   }
@@ -1405,12 +1359,12 @@ function drawCostCompare(R, houses) {
   const ctx = document.getElementById('costCompareChart').getContext('2d');
   if (costCompareChart) costCompareChart.destroy();
 
-  const years = Array.from({length:11},(_,i)=>2025+i);
+  const years = Array.from({length:11},(_,i)=>2027+i);
   // Микросеть: разовая инвестиция + минимальное обслуживание
   const microCumul = years.map((_,i) => R.totalCostSom + i * R.totalCostSom * 0.01);
   // Дизель: генераторы + топливо каждый год
-  const dieselAnnual = R.annualDemand * DIESEL_KWHT_SOM;
-  const dieselCumul = years.map((_,i) => houses * 104000 + i * dieselAnnual);
+  const dieselAnnual = R.annualDemand * R.dieselPrice;
+  const dieselCumul = years.map((_,i) => R.dieselCum[i]);
   // Сеть КГ: подключение (дорого для аилов) + ежегодные платежи
   const gridConnect = houses * 50000; // ориентировочно 50 000 сом за дом на подключение
   const gridAnnual = R.annualDemand * R.avgTariff;
@@ -1444,7 +1398,7 @@ function drawForecastChart(R, region, houses, kwh) {
   const ctx = document.getElementById('forecastChart').getContext('2d');
   if (forecastChart) forecastChart.destroy();
 
-  const years = Array.from({length:11},(_,i)=>2025+i);
+  const years = Array.from({length:11},(_,i)=>2027+i);
   const GROWTH = 0.03;   // рост потребления 3%/год (урбанизация, новые устройства)
   const DEGRAD  = 0.005; // деградация панелей 0.5%/год
 
@@ -1480,16 +1434,16 @@ function generateAIAnalysis(R, region, houses, kwh) {
   const perHouseSom = fmt(R.totalCostSom/houses);
 
   const paybackNote = R.paybackDiesel < 7
-    ? `🟢 Отличная окупаемость — <strong>${R.paybackDiesel} лет</strong> против дизеля.`
+    ? `🟢 Отличная окупаемость — <strong>${pbText(R.paybackDiesel)} лет</strong> против дизеля.`
     : R.paybackDiesel < 12
-    ? `🟡 Приемлемая окупаемость — <strong>${R.paybackDiesel} лет</strong>.`
-    : `🔴 Долгая окупаемость vs дизель (${R.paybackDiesel} лет). Но важна энергобезопасность.`;
+    ? `🟡 Приемлемая окупаемость — <strong>${pbText(R.paybackDiesel)} лет</strong>.`
+    : `🔴 Долгая окупаемость vs дизель (${pbText(R.paybackDiesel)} лет). Но важна энергобезопасность.`;
 
   const winterNote = R.winterStability >= 80
     ? `❄️ Зимняя автономность <strong>${R.winterStability}%</strong> — система уверенно работает при ${rd.winterTemp}°C.`
     : `❄️ Зимой покрытие <strong>${R.winterStability}%</strong>. При пиковом потреблении потребуется дополнительный источник.`;
 
-  const tariffNote = `⚡ Тариф КГ (${TARIFF_LOW_SOM} сом/кВт·ч) очень низкий — окупаемость vs сеть составит <strong>${R.paybackGrid} лет</strong>. Поэтому микросеть актуальна <strong>там, где сети нет вообще</strong>, или как резервный источник.`;
+  const tariffNote = `⚡ Тариф КГ (${TARIFF_LOW_SOM} сом/кВт·ч) очень низкий — окупаемость vs сеть составит <strong>${pbText(R.paybackGrid)} лет</strong>. Поэтому микросеть актуальна <strong>там, где сети нет вообще</strong>, или как резервный источник.`;
 
   const co2Note = `🌱 В Кыргызстане сеть почти чистая (88% ГЭС, ${CO2_GRID} кг CO₂/кВт·ч). Главная экология — <strong>замена дизель-генераторов</strong>: экономия <strong>${R.co2SavedVsDiesel} т CO₂/год</strong>.`;
 
@@ -1538,11 +1492,8 @@ function simulateOutage() {
   const winterDailyDemandPerHouse = R.monthlyDemand[0] / DAYS_IN_MONTH[0] / houses;
 
   const canPower = Math.floor((winterDailyGen + batteryRemain) / winterDailyDemandPerHouse);
-  const poweredCount = Math.min(houses, Math.max(1, canPower));
-  // Форсируем минимум 20% отключений чтобы эффект был виден
-  const forcedOutage = Math.max(Math.ceil(houses * 0.20), houses - poweredCount);
-  const outageCount = Math.min(forcedOutage, houses - 1);
-  const actualPowered = houses - outageCount;
+  const actualPowered = Math.min(houses, canPower);
+  const outageCount = houses - actualPowered;
 
   // Сброс всех домов в "включён"
   for (let i = 0; i < houses; i++) {
@@ -1553,7 +1504,7 @@ function simulateOutage() {
   document.getElementById('sim-status').innerHTML =
     `<span style="color:var(--solar)">⚡ СИМУЛЯЦИЯ ЗАПУЩЕНА — отключаем дома...</span>`;
 
-  // Отключаем дома с конца (приоритет — социальные объекты первые в очереди на питание)
+  // Условный порядок отключения: с конца списка
   const toOff = [];
   for (let i = houses - 1; i >= 0 && toOff.length < outageCount; i--) toOff.push(i);
 
@@ -1562,15 +1513,10 @@ function simulateOutage() {
     if (step >= toOff.length) {
       clearInterval(interval);
       document.getElementById('sim-status').innerHTML =
-        `<span style="color:var(--danger)">⚡ АВАРИЯ — отключено ${outageCount} домов (${Math.round(outageCount/houses*100)}%)</span>` +
+        `<span style="color:var(--${outageCount ? 'danger' : 'accent3'})">⚡ АВАРИЯ — отключено ${outageCount} домов (${Math.round(outageCount/houses*100)}%)</span>` +
         ` &nbsp;|&nbsp; <span style="color:var(--accent3)">${actualPowered} домов в сети ✓</span>`;
       document.getElementById('sim-log').innerHTML =
-        `<span style="color:var(--text-dim)">// ЖУРНАЛ СОБЫТИЯ</span><br>` +
-        `<span style="color:var(--danger)">01:00</span> → Напряжение в сети упало. Переход на батареи (заряд 30%).<br>` +
-        `<span style="color:var(--solar)">01:02</span> → Алгоритм приоритизации: сохраняем ${actualPowered} домов.<br>` +
-        `<span style="color:var(--danger)">01:03</span> → ${outageCount} домов отключено для экономии заряда.<br>` +
-        `<span style="color:var(--accent)">08:00</span> → Восход. Панели начинают генерацию.<br>` +
-        `<span style="color:var(--accent3)">09:30</span> → Все ${houses} домов восстановлены ✓`;
+        `// РАСЧЁТ НА ЯНВАРСКИЕ СУТКИ<br>Генерация: ${Math.round(winterDailyGen)} кВт·ч<br>Остаток батарей (30%): ${Math.round(batteryRemain)} кВт·ч<br>Спрос: ${Math.round(winterDailyDemandPerHouse*houses)} кВт·ч`;
       return;
     }
     const idx = toOff[step];
@@ -1634,46 +1580,21 @@ function runMonteCarlo() {
   setTimeout(() => {
     const N = 1000;
     const paybacks = [];
+    let cheaper = 0;
 
     for (let i = 0; i < N; i++) {
       // Random variations using normal-ish distribution (Box-Muller)
       const u1 = Math.random(), u2 = Math.random();
       const z = Math.sqrt(-2*Math.log(u1)) * Math.cos(2*Math.PI*u2);
 
-      // ±15% GHI variation (cloud cover, dust, year-to-year)
-      const ghiMult   = 1 + z * 0.08;
-      // ±20% panel cost variation (market fluctuation)
-      const costMult  = 1 + (Math.random() - 0.5) * 0.20;
-      // ±10% consumption variation (behavioral)
-      const demandMult = 1 + (Math.random() - 0.5) * 0.10;
-      // ±25% diesel price variation (delivery, global oil)
-      const dieselMult = 1 + (Math.random() - 0.5) * 0.25;
-
-      const panelCost = parseInt(document.getElementById('paneltype').value) * costMult;
-      const adjKwh = kwh * demandMult;
-      const adjDiesel = DIESEL_KWHT_SOM * dieselMult;
-
-      // Quick calc with varied params
-      const rd = REGIONS[region];
-      const ghiAdj = rd.ghi.map(g => g * ghiMult);
-      const monthlyDemand = DAYS_IN_MONTH.map((days, i) => houses * adjKwh * SEASON_MULT[i]);
-      const panelMonthGen = ghiAdj.map((g, i) => g * SYSTEM_EFF * PANEL_AREA * DAYS_IN_MONTH[i]);
-      const worstDemand = monthlyDemand[0];
-      const worstGen    = panelMonthGen[0];
-      const panels = Math.ceil((worstDemand / worstGen) * 1.10);
-      const monthlyGen = panelMonthGen.map(g => g * panels);
-      const annualDemand = monthlyDemand.reduce((a,b)=>a+b,0);
-      const annualGen    = monthlyGen.reduce((a,b)=>a+b,0);
-      const winterDaily  = monthlyDemand[0] / DAYS_IN_MONTH[0];
-      const battKwh      = Math.ceil(winterDaily * 2.0 * 1.15);
-      const costPanels   = panels * panelCost;
-      const costBatt     = battKwh * BATTERY_COST_SOM;
-      const costInv      = costPanels * 0.15;
-      const costInstall  = (costPanels + costBatt + costInv) * 0.30;
-      const totalCost    = costPanels + costBatt + costInv + costInstall;
-      const annualSaving = annualDemand * adjDiesel;
-      const pb = totalCost / annualSaving;
-      if (pb > 0 && pb < 50) paybacks.push(pb);
+      const x = calculate(region, houses, kwh, R._panelCost, { ...R._v,
+        ghi: 1 + z*0.075,
+        cost: 1 + (Math.random()-0.5)*0.40,
+        demand: 1 + (Math.random()-0.5)*0.20,
+        diesel: 1 + (Math.random()-0.5)*0.50
+      });
+      paybacks.push(x.needTariff);
+      if (x.needTariff < x.dieselLevel) cheaper++;
     }
 
     paybacks.sort((a, b) => a - b);
@@ -1683,14 +1604,14 @@ function runMonteCarlo() {
       return;
     }
     const median = paybacks[Math.floor(n*0.50)].toFixed(1);
-    const p10    = paybacks[Math.floor(n*0.10)].toFixed(1);
-    const p25    = paybacks[Math.floor(n*0.25)].toFixed(1);
-    const p75    = paybacks[Math.floor(n*0.75)].toFixed(1);
-    const p90    = paybacks[Math.floor(n*0.90)].toFixed(1);
+    const p10 = paybacks[Math.floor(n*0.10)].toFixed(1);
+    const p25 = paybacks[Math.floor(n*0.25)].toFixed(1);
+    const p75 = paybacks[Math.floor(n*0.75)].toFixed(1);
+    const p90 = paybacks[Math.floor(n*0.90)].toFixed(1);
 
     // Histogram
     const minPb = Math.floor(paybacks[0]);
-    const maxPb = Math.ceil(paybacks[n-1]);
+    const maxPb = Math.max(minPb+1, Math.ceil(paybacks[n-1]));
     const bins  = 20;
     const binW  = (maxPb - minPb) / bins;
     const counts = new Array(bins).fill(0);
@@ -1704,8 +1625,8 @@ function runMonteCarlo() {
     // Color bars: green=good, yellow=ok, red=long
     const barColors = labels.map(l => {
       const v = parseFloat(l);
-      if (v < 7)  return 'rgba(57,255,20,0.7)';
-      if (v < 12) return 'rgba(255,215,0,0.7)';
+      if (v < R.dieselLevel) return 'rgba(57,255,20,0.7)';
+      if (v < R.dieselLevel*1.5) return 'rgba(255,215,0,0.7)';
       return 'rgba(255,107,53,0.7)';
     });
 
@@ -1730,13 +1651,13 @@ function runMonteCarlo() {
           tooltip: {
             ...chartTooltipStyle(),
             callbacks: {
-              title: (items) => `Окупаемость ~${items[0].label} лет`,
+              title: (items) => `Тариф ~${items[0].label} сом/кВт·ч`,
               label: (item) => `${item.raw} симуляций из ${N}`,
             }
           }
         },
         scales: {
-          x: { ...chartAxis(), title: { display:true, text:'Срок окупаемости (лет)', color:'#6a8fa8', font:{family:'Space Mono',size:8} } },
+          x: { ...chartAxis(), title: { display:true, text:'Тариф окупаемости (сом/кВт·ч)', color:'#6a8fa8', font:{family:'Space Mono',size:8} } },
           y: { ...chartAxis(), title: { display:true, text:'Симуляций', color:'#6a8fa8', font:{family:'Space Mono',size:8} } }
         }
       }
@@ -1745,21 +1666,17 @@ function runMonteCarlo() {
     document.getElementById('mc-median').textContent = median;
     document.getElementById('mc-p10').textContent    = p10;
     document.getElementById('mc-p90').textContent    = p90;
-    document.getElementById('mc-ci').textContent     = `${p10}–${p90} лет`;
+    document.getElementById('mc-ci').textContent     = `${p10}–${p90} сом`;
     document.getElementById('mc-results').style.display = 'block';
 
-    const good = paybacks.filter(p => p < 10).length;
-    const goodPct = Math.round(good/n*100);
     document.getElementById('mc-interpretation').innerHTML =
-      `<span style="color:var(--accent)">// ИНТЕРПРЕТАЦИЯ РЕЗУЛЬТАТОВ</span><br><br>` +
-      `С учётом неопределённости (GHI ±15%, цены ±20%, потребление ±10%, дизель ±25%):<br><br>` +
-      `▶ <strong style="color:var(--accent3)">${goodPct}% симуляций</strong> дают окупаемость менее 10 лет<br>` +
-      `▶ Медианный прогноз: <strong style="color:#a78bfa">${median} лет</strong><br>` +
-      `▶ 90% вероятность попасть в диапазон: <strong style="color:var(--accent)">${p10}–${p90} лет</strong><br>` +
-      `▶ Самый вероятный исход: <strong style="color:var(--solar)">${p25}–${p75} лет</strong> (межквартильный диапазон)`;
+      `Неопределённость: GHI ±15%, цены панелей ±20%, потребление ±10%, дизель ±25%.<br><br>` +
+      `▶ Медианный тариф окупаемости: <strong>${median} сом/кВт·ч</strong> (дизель сейчас в расчёте: ${R.dieselLevel.toFixed(1)})<br>` +
+      `▶ 80% симуляций: <strong>${p10}–${p90} сом</strong>; половина: ${p25}–${p75} сом<br>` +
+      `▶ Микросеть дешевле дизеля в <strong>${Math.round(cheaper/n*100)}% симуляций</strong>`;
 
     document.getElementById('mc-status').textContent =
-      `✔ ${n} симуляций завершено · медиана ${median} лет · 90% CI: ${p10}–${p90} лет`;
+      `✔ ${n} симуляций · медиана ${median} сом/кВт·ч · 80% интервал: ${p10}–${p90}`;
   }, 50);
 }
 
@@ -1771,31 +1688,12 @@ const sensParams = [
   { id:'s-ghi',     label:'☀ GHI / Солнечность',         key:'ghi',     unit:'%', color:'#ffd700' },
   { id:'s-cost',    label:'💰 Стоимость панелей',          key:'cost',    unit:'%', color:'#ff6b35' },
   { id:'s-demand',  label:'🏠 Потребление домов',          key:'demand',  unit:'%', color:'#00d4ff' },
-  { id:'s-diesel',  label:'🛢 Цена дизеля',                key:'diesel',  unit:'%', color:'#39ff14' },
   { id:'s-battery', label:'🔋 Стоимость батарей',          key:'battery', unit:'%', color:'#a78bfa' },
   { id:'s-houses',  label:'🏘 Количество домов',           key:'houses',  unit:'%', color:'#00ff88' },
 ];
 
 function calcPaybackWithVariation(region, houses, kwh, panelCost, variation) {
-  const { ghi=1, cost=1, demand=1, diesel=1, battery=1, houseMult=1 } = variation;
-  const rd = REGIONS[region];
-  const h = Math.max(1, Math.round(houses * houseMult));
-  const ghiAdj = rd.ghi.map(g => g * ghi);
-  const adjKwh = kwh * demand;
-  const monthlyDemand = DAYS_IN_MONTH.map((_, i) => h * adjKwh * SEASON_MULT[i]);
-  const panelMonthGen = ghiAdj.map((g, i) => g * SYSTEM_EFF * PANEL_AREA * DAYS_IN_MONTH[i]);
-  const panels = Math.ceil((monthlyDemand[0] / panelMonthGen[0]) * 1.10);
-  const annualDemand = monthlyDemand.reduce((a,b)=>a+b,0);
-  const annualGen    = panelMonthGen.map(g => g*panels).reduce((a,b)=>a+b,0);
-  const winterDaily  = monthlyDemand[0] / DAYS_IN_MONTH[0];
-  const battKwh      = Math.ceil(winterDaily * 2.0 * 1.15);
-  const cPanels      = panels * panelCost * cost;
-  const cBatt        = battKwh * BATTERY_COST_SOM * battery;
-  const cInv         = cPanels * 0.15;
-  const cInstall     = (cPanels + cBatt + cInv) * 0.30;
-  const totalCost    = cPanels + cBatt + cInv + cInstall;
-  const annualSaving = annualDemand * DIESEL_KWHT_SOM * diesel;
-  return totalCost / annualSaving;
+  return calculate(region, houses, kwh, panelCost, { ...lastResults._v, ...variation }).needTariff;
 }
 
 function drawSensitivity() {
@@ -1803,8 +1701,8 @@ function drawSensitivity() {
   const region    = lastResults._region || document.getElementById('region').value;
   const houses    = lastResults._houses || parseInt(document.getElementById('houses').value);
   const kwh       = lastResults._kwh    || parseInt(document.getElementById('kwh').value);
-  const panelCost = parseInt(document.getElementById('paneltype').value);
-  const basePayback = lastResults.paybackDiesel;
+  const panelCost = lastResults._panelCost;
+  const basePayback = lastResults.needTariff;
 
   const steps = [-0.30, -0.20, -0.10, 0, +0.10, +0.20, +0.30];
   const results = {};
@@ -1863,28 +1761,23 @@ function drawSensitivity() {
             label: (item) => {
               const v = item.raw;
               const sign = v >= 0 ? '+' : '';
-              return `${sign}${v.toFixed(1)} лет от базового`;
+              return `${sign}${v.toFixed(1)} сом/кВт·ч от базового`;
             }
           }
         }
       },
       scales: {
-        x: { ...chartAxis(), title: { display:true, text:'Изменение срока окупаемости (лет)', color:'#6a8fa8', font:{family:'Space Mono',size:8} } },
+        x: { ...chartAxis(), title: { display:true, text:'Изменение тарифа окупаемости (сом/кВт·ч)', color:'#6a8fa8', font:{family:'Space Mono',size:8} } },
         y: { ...chartAxis() }
       }
     }
   });
 
   // Insight
-  const top = impacts[0];
-  const di = document.getElementById('sensitivity-insight');
-  di.innerHTML =
-    `<span style="color:var(--accent)">// ВЫВОД АНАЛИЗА ЧУВСТВИТЕЛЬНОСТИ</span><br><br>` +
-    `Наибольшее влияние на окупаемость оказывает: <strong style="color:${top.color}">${top.label}</strong><br>` +
-    `При изменении на ±30% срок окупаемости меняется на <strong style="color:var(--accent2)">${top.range.toFixed(1)} лет</strong><br><br>` +
-    `Менее критичен: <strong style="color:var(--text-dim)">${impacts[impacts.length-1].label}</strong> ` +
-    `(влияние ±${(impacts[impacts.length-1].range/2).toFixed(1)} лет)<br><br>` +
-    `▶ <strong style="color:var(--accent3)">Совет:</strong> Сфокусируйся на ${impacts[0].key === 'ghi' ? 'выборе региона с максимальным GHI' : impacts[0].key === 'cost' ? 'закупке панелей по лучшей цене' : 'точной оценке потребления'} — это даёт максимальный эффект.`;
+  const top = impacts[0], last = impacts[impacts.length-1];
+  document.getElementById('sensitivity-insight').innerHTML =
+    `Сильнее всего на тариф влияет: <strong style="color:${top.color}">${top.label}</strong> (разброс ${top.range.toFixed(1)} сом/кВт·ч между −30% и +30%).<br>` +
+    `Слабее всего: ${last.label} (разброс ${last.range.toFixed(1)} сом).`;
 }
 
 // ============================================================
@@ -1894,32 +1787,20 @@ let thermalChart = null;
 
 function drawThermal() {
   if (!lastResults) return;
-  const region = document.getElementById('region').value;
+  const region = lastResults._region;
   const rd = REGIONS[region];
-
-  // Monthly avg temps for region (estimated from winter min + altitude)
-  const TEMP_MONTHLY = {
-    'naryn':      [-22,-18,-8, 4, 12,18,22,20,12, 2,-10,-18],
-    'issyk-kul':  [-15,-11,-2, 8, 15,20,24,22,15, 6, -3,-11],
-    'chuy':       [-10, -7, 1,10, 17,22,25,23,16, 7,  0, -7],
-    'talas':      [-18,-14,-5, 6, 14,19,22,20,13, 3, -7,-15],
-    'jalal-abad': [ -5, -2, 5,13, 19,24,27,25,19,10,  2, -3],
-    'osh':        [ -3,  0, 7,14, 20,25,28,26,20,11,  3, -2],
-    'batken':     [ -1,  2, 9,16, 22,27,30,28,22,13,  5,  0],
-  };
-
-  const temps = TEMP_MONTHLY[region] || TEMP_MONTHLY['naryn'];
+  const temps = TEMP_MONTHLY[region];
   const GAMMA = -0.0035; // %/°C — standard mono-Si coefficient
   const T_STC = 25;      // Standard Test Condition temperature
 
   // Efficiency multiplier: η(T) = 1 + γ×(T − 25)
   // Cold temps actually BOOST output (T < 25 → positive term)
-  const effMult = temps.map(t => 1 + GAMMA * (t - T_STC));
+  const effMult = temps.map(t => 1 + GAMMA * (t + CELL_RISE - T_STC));
   const effPct  = effMult.map(e => ((e - 1) * 100).toFixed(1));
 
   // Adjusted monthly generation with thermal correction
-  const baseGen = lastResults.monthlyGen;
-  const adjGen  = baseGen.map((g, i) => g * effMult[i]);
+  const adjGen  = lastResults.monthlyGen;
+  const baseGen = adjGen.map((g, i) => g / effMult[i]);
 
   const ctx = document.getElementById('thermalChart').getContext('2d');
   if (thermalChart) thermalChart.destroy();
@@ -2003,7 +1884,7 @@ function drawThermal() {
   }).join('');
 
   // Update the boost display for current region's winter temp
-  const winterBoost = (GAMMA * (rd.winterTemp - T_STC) * 100).toFixed(1);
+  const winterBoost = (GAMMA * (rd.winterTemp + CELL_RISE - T_STC) * 100).toFixed(1);
   const el = document.getElementById('th-boost-val');
   if (el) el.textContent = Math.abs(parseFloat(winterBoost)).toFixed(1);
   const nameEl = document.getElementById('th-region-name');
@@ -2023,9 +1904,7 @@ async function exportPDF() {
 
   try {
     const R = lastResults;
-    const region = document.getElementById('region').value;
-    const houses = parseInt(document.getElementById('houses').value);
-    const kwh    = parseInt(document.getElementById('kwh').value);
+    const region = R._region, houses = R._houses, kwh = R._kwh;
     const rd     = REGIONS[region];
     const dateStr = new Date().toLocaleDateString('ru-RU', {day:'2-digit',month:'long',year:'numeric'});
 
@@ -2041,10 +1920,10 @@ async function exportPDF() {
 
     const pb = R.paybackDiesel;
     const pbNote = pb < 7
-      ? `Отличная окупаемость — <b style="color:#e8f4f8">${pb} лет</b> против дизеля.`
+      ? `Отличная окупаемость — <b style="color:#e8f4f8">${pbText(pb)} лет</b> против дизеля.`
       : pb < 12
-      ? `Приемлемая окупаемость — <b style="color:#e8f4f8">${pb} лет</b>.`
-      : `Долгая окупаемость ${pb} лет, но энергобезопасность критична.`;
+      ? `Приемлемая окупаемость — <b style="color:#e8f4f8">${pbText(pb)} лет</b>.`
+      : `Долгая окупаемость ${pbText(pb)} лет, но энергобезопасность критична.`;
     const winterNote = R.winterStability >= 80
       ? `Зимняя автономность <b style="color:#e8f4f8">${R.winterStability}%</b> — уверенная работа при ${rd.winterTemp}°C.`
       : `Зимой покрытие <b style="color:#e8f4f8">${R.winterStability}%</b> — при пике нужен доп. источник.`;
@@ -2054,20 +1933,21 @@ async function exportPDF() {
     // Ensure forecast chart is rendered even if the tab was never visited
     if (!forecastChart) drawForecastChart(R, region, houses, kwh);
 
-    // Wait for Chart.js to finish rendering before capturing canvas
-    await new Promise(r => setTimeout(r, 350));
-
-    // Monthly chart snapshot
-    const monthlyCanvas = document.getElementById('monthlyChart');
-    const monthlyImg = monthlyCanvas ? monthlyCanvas.toDataURL('image/png') : '';
-    const forecastCanvas = document.getElementById('forecastChart');
-    const forecastImg = forecastCanvas ? forecastCanvas.toDataURL('image/png') : '';
+    const prevTab = document.querySelector('.tab.active').dataset.tab;
+    const snap = async (tab, draw, get) => {
+      showTab(tab); draw(); get().options.animation = false; get().resize(); get().update();
+      await new Promise(r => setTimeout(r, 100));
+      return get().canvas.toDataURL('image/png');
+    };
+    const monthlyImg = await snap('monthly', () => drawMonthlyChart(R), () => monthlyChart);
+    const forecastImg = await snap('forecast', () => drawForecastChart(R, region, houses, kwh), () => forecastChart);
+    showTab(prevTab);
 
     const kpis = [
       { label:'СОЛНЕЧНЫХ ПАНЕЛЕЙ', val: R.panelsNeeded,        unit: `× 400Вт · ${R.panelsPower} кВт`,    color:'#ffd700' },
       { label:'ЁМКОСТЬ БАТАРЕЙ',   val: R.batteryKwh+' кВт·ч', unit: `${R.batteryDays} дня автономии`,    color:'#00ff88' },
       { label:'СТОИМОСТЬ СИСТЕМЫ', val: Math.round(R.totalCostSom/1000)+' тыс. сом', unit:`≈ $${Math.round(R.totalCostSom/SOM_TO_USD/1000)} тыс.`, color:'#ff6b35' },
-      { label:'ОКУПАЕМОСТЬ',       val: R.paybackDiesel+' лет', unit:'vs дизель-генератор',               color:'#00d4ff' },
+      { label:'ОКУПАЕМОСТЬ',       val: pbText(R.paybackDiesel)+' лет', unit:'vs дизель-генератор',               color:'#00d4ff' },
       { label:'ЗИМНЯЯ АВТОНОМИЯ',  val: R.winterStability+'%',  unit:`при ${rd.winterTemp}°C зимой`,      color:'#a78bfa' },
       { label:'ЭКОНОМИЯ CO₂',      val: R.co2SavedVsDiesel+' т/год', unit:'vs дизель',                   color:'#39ff14' },
     ];
@@ -2080,12 +1960,12 @@ async function exportPDF() {
     ];
 
     const cmpRows = [
-      ['Стоимость кВт·ч',   `${R.costPerKwhSom.toFixed(2)} сом`, '1.64–2.94 сом', '~20 сом'],
+      ['Стоимость кВт·ч',   `${R.costPerKwhSom.toFixed(2)} сом`, '1.64–2.94 сом', R.dieselPrice.toFixed(1)+' сом'],
       ['Зим. надёжность',   `${R.winterStability}%`,             `${rd.winterReliability}%`,   '~90%'],
       ['CO₂ кг/кВт·ч',     '~0 кг',                             '~0.05 кг',       '~0.70 кг'],
       ['Зависимость',       'Нет',                               '100%',           'Завоз топлива'],
       ['Срок службы',       '25–30 лет',                         'Бессрочно',      '8–12 лет'],
-      ['Окупаемость',       `${R.paybackDiesel} лет`,            `${R.paybackGrid} лет`,       '—'],
+      ['Окупаемость',       `${pbText(R.paybackDiesel)} лет`,            `${pbText(R.paybackGrid)} лет`,       '—'],
     ];
 
     report.innerHTML = `
@@ -2227,42 +2107,17 @@ async function exportPDF() {
         <p>► ${winterNote}</p>
         <p>► На 1 дом: <b style="color:#e8f4f8">${perHouseSom} тыс. сом (~$${perHouseUsd})</b> · Срок службы 25 лет · <b style="color:#e8f4f8">${R.costPerKwhSom.toFixed(2)} сом/кВт·ч</b></p>
         <p>► Тариф КГ очень низкий (1.64 сом) → микросеть актуальна <b style="color:#e8f4f8">там, где сети нет</b> или как резерв.</p>
-        <p>► Экономия CO₂ vs дизель: <b style="color:#39ff14">${R.co2SavedVsDiesel} т/год</b> · Окупаемость vs сеть: ${R.paybackGrid} лет.</p>
+        <p>► Экономия CO₂ vs дизель: <b style="color:#39ff14">${R.co2SavedVsDiesel} т/год</b> · Окупаемость vs сеть: ${pbText(R.paybackGrid)} лет.</p>
       </div>
 
-      <!-- VALIDATION -->
-      <div class="st">// ВАЛИДАЦИЯ: РЕАЛЬНЫЕ АНАЛОГИ В ЦЕНТРАЛЬНОЙ АЗИИ</div>
-      <div class="vg">
-        <div class="vc">
-          <div class="vc-title">Pamir Energy (Таджикистан)</div>
-          <div class="vc-sub">Гидро + микросети · ГБАО · World Bank/AKDN</div>
-          <div class="vc-row"><span>Мощность</span><span>43–44 МВт</span></div>
-          <div class="vc-row"><span>Домохозяйств</span><span>30 000+</span></div>
-          <div class="vc-row"><span>Станций</span><span>50–276 кВт/ст.</span></div>
-          <div class="vc-row"><span>Тип</span><span>Горный off-grid</span></div>
-        </div>
-        <div class="vc">
-          <div class="vc-title">Rural Electrification TJ</div>
-          <div class="vc-sub">Solar+Hydro+Wind · World Bank Project</div>
-          <div class="vc-row"><span>Деревень</span><span>61+ (27 новых)</span></div>
-          <div class="vc-row"><span>Мощность</span><span>50–276 кВт/ст.</span></div>
-          <div class="vc-row"><span>Население</span><span>~12 000 чел.</span></div>
-          <div class="vc-row"><span>Статус</span><span>Действующий</span></div>
-        </div>
-        <div class="vc" style="border-color:#00d4ff;border-left-color:#39ff14">
-          <div class="vc-title">NomadGrid — верификация</div>
-          <div class="vc-sub" style="color:#00d4ff">Соответствие международным стандартам</div>
-          <div class="vc-row"><span>Масштаб</span><span style="color:#39ff14">✔ 50–500 кВт</span></div>
-          <div class="vc-row"><span>Off-grid</span><span style="color:#39ff14">✔ Смоделирован</span></div>
-          <div class="vc-row"><span>Цены</span><span style="color:#39ff14">✔ Минэнерго КР 2025</span></div>
-          <div class="vc-row"><span>Статус</span><span style="color:#39ff14">✔ ВЕРИФИЦИРОВАНО</span></div>
-        </div>
-      </div>
+      <div class="st">// КУРС И ОГРАНИЧЕНИЯ</div>
+      <div class="ai-box"><p>Курс: ${SOM_TO_USD.toFixed(2)} сом/$. Тариф окупаемости: ${R.needTariff.toFixed(1)} сом/кВт·ч, дизель: ${R.dieselLevel.toFixed(1)}.</p>
+      <p>Модель не проверена на действующих микросетях; реакция цен на курс — допущение.</p></div>
 
       <!-- FOOTER -->
       <div class="pf">
         <span>NomadGrid v2.0 · AI Microgrid Simulator · 🇰🇬 Кыргызстан 2025</span>
-        <span>Минэнерго КР · БНС · volta.kg · 220.kg · NASA POWER · World Bank · AKDN</span>
+        <span>Минэнерго КР · БНС · volta.kg · 220.kg · NASA POWER</span>
       </div>
     </div>`;
 
@@ -2270,6 +2125,11 @@ async function exportPDF() {
 
     // Wait a tick for images to load
     await new Promise(r => setTimeout(r, 200));
+
+    const top0 = report.getBoundingClientRect().top;
+    const blocks = [...report.querySelector('.pr').children];
+    const breaks = blocks.filter((el,i) => i && !blocks[i-1].classList.contains('st'))
+      .map(el => el.getBoundingClientRect().top - top0);
 
     const canvas = await html2canvas(report, {
       scale: 2,
@@ -2283,18 +2143,24 @@ async function exportPDF() {
     document.body.removeChild(report);
 
     const { jsPDF } = window.jspdf;
-    const imgData = canvas.toDataURL('image/png');
-    const imgW = 210; // A4 mm
-    const imgH = (canvas.height * imgW) / canvas.width;
-
-    // May span multiple pages
     const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
-    const pageH = 297;
-    let posY = 0;
-    while (posY < imgH) {
-      if (posY > 0) doc.addPage();
-      doc.addImage(imgData, 'PNG', 0, -posY, imgW, imgH);
-      posY += pageH;
+    const pageW = canvas.width, pageH = Math.floor(pageW * 297 / 210), margin = 48;
+    let y = 0;
+    while (y < canvas.height) {
+      const top = y ? margin : 0, room = pageH - top - margin;
+      let end = canvas.height;
+      if (end - y > room) {
+        const fit = breaks.map(b => Math.floor(b*2)).filter(b => b > y && b <= y + room);
+        end = fit.length ? Math.max(...fit) : y + room;
+      }
+      const page = document.createElement('canvas');
+      page.width = pageW; page.height = pageH;
+      const c = page.getContext('2d');
+      c.fillStyle = '#050a0e'; c.fillRect(0,0,pageW,pageH);
+      c.drawImage(canvas, 0, y, pageW, end-y, 0, top, pageW, end-y);
+      if (y) doc.addPage();
+      doc.addImage(page.toDataURL('image/png'), 'PNG', 0, 0, 210, 297);
+      y = end;
     }
 
     const filename = `NomadGrid_${rd.name}_${houses}домов_${new Date().toISOString().slice(0,10)}.pdf`;
@@ -2313,6 +2179,12 @@ async function exportPDF() {
 // INIT
 // ============================================================
 window.onload = () => {
+  document.querySelectorAll('#kgMap .region-btn').forEach(g => {
+    const d = REGIONS[g.querySelector('path').id.slice(2)];
+    const avg = d.ghi.reduce((a,x,i)=>a+x*DAYS_IN_MONTH[i],0)/365;
+    const t = g.querySelectorAll('text')[1];
+    t.textContent = d.sunHours + 'ч · ' + avg.toFixed(1);
+  });
   selectRegion('naryn');
   setTimeout(runSimulation, 400);
 };
