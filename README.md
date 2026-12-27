@@ -2,11 +2,11 @@
 
 # ☀️ NomadGrid
 
-### AI Simulator for Off-Grid Solar Microgrids in Kyrgyzstan
+### Off-Grid Solar Microgrid Simulator for Kyrgyzstan
 
-A full engineering and financial calculator for solar microgrids — panels, batteries, cost, payback period, CO₂ savings — built on real 2025 Kyrgyzstan data. Runs entirely in the browser, no server, no sign-up.
+An engineering and financial calculator for solar microgrids: panels, batteries, cost, payback, break-even tariff and CO₂ savings, using Kyrgyzstan data and clearly stated assumptions. Runs in the browser, with no server or sign-up. The interface is in Russian.
 
-🏆 **2nd Place, National Science Fair DiscoverX**
+🏆 **2nd Place, DiscoverX 2026 Science Fair**
 
 [▶ Open the Simulator](nomadgrid_main.html) · [The Problem It Solves](nomadgrid_problem.html) · [Landing Page](index.html)
 
@@ -16,15 +16,24 @@ A full engineering and financial calculator for solar microgrids — panels, bat
 
 ## About
 
-Kyrgyzstan is formally 100% electrified, but the reality in mountain villages tells a different story: **83% of households** face energy shortages in winter, and in isolated high-altitude regions less than 60% of residents get reliable grid power. The only widely available "alternative" — a diesel generator — costs **10–15× more** than the grid tariff.
+Kyrgyzstan is formally 100% electrified, but supply is unreliable in many places. UNDP (2024) figures cited in the project report that **83% of households** face shortages or outages in winter. Diesel, at about 20 som/kWh in mountain areas, costs roughly **12×** the grid tariff.
 
-**NomadGrid** answers a simple question: *how much would it cost to build an off-grid solar microgrid for a specific village in a specific region of Kyrgyzstan — and how long would it take to pay for itself?*
+**NomadGrid** asks: *what would an off-grid solar microgrid cost for a village in a given region, and can it compete with diesel?*
 
-Instead of generic global averages, the simulator uses:
-- real monthly solar irradiance data (NASA POWER) across 7 regions of Kyrgyzstan;
-- official Ministry of Energy of Kyrgyzstan tariffs;
-- real average rural household consumption (National Statistics Committee of KR);
-- real retail prices for panels and LiFePO4 batteries on the Kyrgyz market.
+### Example result
+
+For 25 homes in Naryn with default settings:
+
+| Metric | Value |
+|---|---|
+| Solar panels (400 W) | 447 |
+| Battery capacity (LiFePO4) | 690 kWh |
+| System cost | ~34.9 million som |
+| Tariff needed to break even | ~39 som/kWh |
+| Diesel cost | ~20 som/kWh |
+| Payback vs. diesel | more than 25 years |
+
+**Under current assumptions, this system does not pay off.** The simulator is there to show which conditions would have to change.
 
 ## What's Inside
 
@@ -33,47 +42,54 @@ The project consists of three linked HTML pages:
 | Page | Purpose |
 |---|---|
 | [`index.html`](index.html) | Landing page: the problem, key figures, overview of simulator features |
-| [`nomadgrid_problem.html`](nomadgrid_problem.html) | A deep dive into the problem — a real case study, UNDP statistics, a map of regions by severity |
+| [`nomadgrid_problem.html`](nomadgrid_problem.html) | The problem: a village case study, UNDP statistics, regions by severity |
 | [`nomadgrid_main.html`](nomadgrid_main.html) | The simulator itself — interactive map, system parameters, 8 tabs of analytics |
 
 ## Simulator Features
 
-- **☀️ Interactive map of Kyrgyzstan** — pick one of 7 regions (Naryn, Issyk-Kul, Chuy, Talas, Jalal-Abad, Osh, Batken) by clicking the solar heatmap or from a dropdown.
-- **🔋 Panel & battery sizing** — the number of 400 W panels and LiFePO4 battery capacity are sized against the worst winter month (January), with a buffer for 2 days of autonomy.
-- **💰 Real 2025 KR pricing** — panels (16,000–27,000 som), batteries (~22,500 som/kWh), grid tariffs (1.64 / 2.94 som/kWh), diesel cost (~20 som/kWh including mountain delivery).
-- **📊 Generation vs. demand balance** — a monthly chart accounting for seasonal demand (winter consumption runs roughly 2× higher than summer).
-- **⚡ Scenario comparison** — microgrid vs. national grid vs. diesel generator, compared on cost per kWh, reliability, CO₂, and service life.
-- **🏠 Outage simulation** — a visualization of houses dropping off the grid when batteries fall to 30%, with load-shedding priority and an event log.
-- **🧠 10-year AI forecast** — text recommendations plus a chart of long-term energy balance, factoring in panel degradation and rising demand.
-- **🎲 Monte Carlo method (1,000 simulations)** — estimates the range of possible payback periods under input uncertainty: GHI ±15%, panel price ±20%, consumption ±10%, diesel price ±25%. Outputs the median, 10th/90th percentiles, and a 90% confidence interval.
-- **📐 Sensitivity analysis** — which parameter has the biggest effect on payback period when varied by ±30%.
-- **🌡️ Panel thermal losses** — computes the temperature coefficient of efficiency (γ = −0.35%/°C): at −22°C in Naryn, panels produce ~16.5% more than their rated output.
-- **📄 PDF report export** — a ready-made technical report with charts and recommendations, generated with a single click — suitable for a local administrator, investor, or bank.
-- **🇰🇬 / 🇺🇸 Currency toggle** — som ⇄ US dollar.
+- **☀️ Regional map:** Naryn, Issyk-Kul, Chuy, Talas, Jalal-Abad, Osh and Batken.
+- **⚙️ Adjustable inputs:** 5–200 houses, 80–600 kWh per house per month, three panel price levels, panel count (40–150% of the calculated number), high-altitude tariff without the 700 kWh limit, battery life and cost of capital.
+- **💱 Exchange rate and costs:** shift the som/dollar rate, set a yearly drift, edit how strongly each cost responds, and compare scenarios. The responses are assumptions, not observed data.
+- **🤝 Who pays:** an operator (cooperative, local government or investor) buys the system, and residents pay a tariff that has to beat their diesel spending.
+- **📊 Generation vs. demand:** monthly balance with seasonal demand (January is about 2.3× July).
+- **⚡ Comparison:** microgrid vs. national grid vs. diesel.
+- **🏠 Outage simulation:** how many houses a January day can supply with batteries at 30%.
+- **🧠 10-year forecast:** 3% yearly demand growth and 0.5% panel degradation, plus rule-based text recommendations.
+- **🎲 Monte Carlo (1,000 runs):** break-even tariff under uncertainty in GHI (normal, σ 7.5%), panel price (±20%), consumption (±10%) and diesel price (±25%). Shows the median, 80% interval and share of runs cheaper than diesel.
+- **📐 Sensitivity analysis:** effect of ±30% changes in GHI, panel price, battery price, consumption and house count on the break-even tariff.
+- **🌡️ Thermal effect:** temperature coefficient γ = −0.35%/°C. Using Naryn's January figure of −22°C, output is about 10% above the 25°C rating, allowing for cell heating.
+- **📄 PDF report** and a **som / USD** toggle.
 
 ## Calculation Methodology
 
 ```
-Monthly panel output   = GHI(region, month) × system_efficiency × panel_area × days_in_month
-Monthly demand          = houses × kWh_per_house × seasonal_coefficient(month)
-Panels required          = ceil((January_demand / January_panel_output) × 1.10)
-Battery capacity        = winter_daily_demand × 2 days × 1.15 (buffer)
-Payback period           = system_cost / annual_savings (vs. diesel or vs. grid)
+Panel output (month) = GHI × 0.80 efficiency × 0.4 kW × days × thermal factor
+Demand (month)       = houses × kWh_per_house × (days / 30) × seasonal factor
+Thermal factor       = 1 − 0.0035 × (air temp + 18.75 − 25)
+Panels required      = ceil(January demand / January output per panel × 1.10)
+Battery capacity     = January daily demand × 2 days × 1.15
+System cost          = panels + batteries + inverter (15% of panel cost)
+                       + installation (30% of equipment)
+Break-even tariff    = discounted 25-year costs / discounted 25-year demand
 ```
 
-System efficiency accounts for inverter losses, wiring, and mismatch. Whether the model compares against diesel or the grid tariff depends on the region's winter grid reliability.
+Yearly costs include maintenance (1% of system cost) and battery replacement (every 12 years by default). Payback is calculated against both diesel and the grid, and shown as "25+" if the system never recovers its cost. The cost of buying diesel generators is not counted in payback.
+
+## Limitations
+
+This is an educational model. It has not been validated against operating microgrids. Component prices, the diesel price, the exchange-rate responses and the outage scenario are assumptions or simplifications.
 
 ## Data Sources
 
 | Source | What it provides |
 |---|---|
 | **NASA POWER · IRENA** | Monthly solar irradiance (GHI), kWh/m²/day, for each region |
-| **Ministry of Energy of Kyrgyzstan** (May 2025) | Official electricity tariffs |
+| **Ministry of Energy of Kyrgyzstan** (from May 2026) | Electricity tariffs: 1.64 som/kWh up to 700 kWh a month, 2.94 above |
 | **National Statistics Committee of KR** (2024) | Average rural household consumption — 232 kWh/month |
 | **volta.kg, bobbystore.kg** | Retail prices for 400 W solar panels |
 | **220.kg** | Retail prices for LiFePO4 batteries |
 | **UNDP** (2024) | Statistics on energy poverty and power outages |
-| **World Bank · AKDN** | Model validation against real-world projects (Pamir Energy, rural electrification) |
+| **National Bank of the KR** (December 2026) | Exchange rate: 87.45 som per US dollar |
 
 ## Tech Stack
 
@@ -88,7 +104,7 @@ The project is deliberately built with **no build step and no backend** — thre
 
 The project is live and hosted on GitHub Pages:
 
-👉 **[Launch Live Demo](https://<sweriussz>.github.io/nomadgrid)**
+👉 **[Launch Live Demo](https://sweriussz.github.io/nomadgrid)**
 
 > No installation or local setup required — run it directly in your browser.
 
@@ -104,10 +120,139 @@ nomadgrid/
 
 ## About the Project
 
-NomadGrid was developed as a project for the **National Science Fair DiscoverX**, where it won **2nd place**. The goal of the project is to show that solving energy poverty in Kyrgyzstan's mountain regions can be modeled precisely with real, verifiable data — not rough estimates.
+NomadGrid was developed for the **DiscoverX 2026 Science Fair**, where it won **2nd place**. It tests whether solar microgrids can help with unreliable power in Kyrgyzstan's mountain regions, and shows the assumptions behind the answer.
 
 ---
 
 <div align="center">
-<sub>🇰🇬 Made for Kyrgyzstan · 2025</sub>
+<sub>🇰🇬 Made for Kyrgyzstan · 2026</sub>
+</div>
+<div align="center">
+
+# ☀️ NomadGrid
+
+### Off-Grid Solar Microgrid Simulator for Kyrgyzstan
+
+An engineering and financial calculator for solar microgrids: panels, batteries, cost, payback, break-even tariff and CO₂ savings, using Kyrgyzstan data and clearly stated assumptions. Runs in the browser, with no server or sign-up. The interface is in Russian.
+
+🏆 **2nd Place, DiscoverX 2026 Science Fair**
+
+[▶ Open the Simulator](nomadgrid_main.html) · [The Problem It Solves](nomadgrid_problem.html) · [Landing Page](index.html)
+
+</div>
+
+---
+
+## About
+
+Kyrgyzstan is formally 100% electrified, but supply is unreliable in many places. UNDP (2024) figures cited in the project report that **83% of households** face shortages or outages in winter. Diesel, at about 20 som/kWh in mountain areas, costs roughly **12×** the grid tariff.
+
+**NomadGrid** asks: *what would an off-grid solar microgrid cost for a village in a given region, and can it compete with diesel?*
+
+### Example result
+
+For 25 homes in Naryn with default settings:
+
+| Metric | Value |
+|---|---|
+| Solar panels (400 W) | 447 |
+| Battery capacity (LiFePO4) | 690 kWh |
+| System cost | ~34.9 million som |
+| Tariff needed to break even | ~39 som/kWh |
+| Diesel cost | ~20 som/kWh |
+| Payback vs. diesel | more than 25 years |
+
+**Under current assumptions, this system does not pay off.** The simulator is there to show which conditions would have to change.
+
+## What's Inside
+
+The project consists of three linked HTML pages:
+
+| Page | Purpose |
+|---|---|
+| [`index.html`](index.html) | Landing page: the problem, key figures, overview of simulator features |
+| [`nomadgrid_problem.html`](nomadgrid_problem.html) | The problem: a village case study, UNDP statistics, regions by severity |
+| [`nomadgrid_main.html`](nomadgrid_main.html) | The simulator itself — interactive map, system parameters, 8 tabs of analytics |
+
+## Simulator Features
+
+- **☀️ Regional map:** Naryn, Issyk-Kul, Chuy, Talas, Jalal-Abad, Osh and Batken.
+- **⚙️ Adjustable inputs:** 5–200 houses, 80–600 kWh per house per month, three panel price levels, panel count (40–150% of the calculated number), high-altitude tariff without the 700 kWh limit, battery life and cost of capital.
+- **💱 Exchange rate and costs:** shift the som/dollar rate, set a yearly drift, edit how strongly each cost responds, and compare scenarios. The responses are assumptions, not observed data.
+- **🤝 Who pays:** an operator (cooperative, local government or investor) buys the system, and residents pay a tariff that has to beat their diesel spending.
+- **📊 Generation vs. demand:** monthly balance with seasonal demand (January is about 2.3× July).
+- **⚡ Comparison:** microgrid vs. national grid vs. diesel.
+- **🏠 Outage simulation:** how many houses a January day can supply with batteries at 30%.
+- **🧠 10-year forecast:** 3% yearly demand growth and 0.5% panel degradation, plus rule-based text recommendations.
+- **🎲 Monte Carlo (1,000 runs):** break-even tariff under uncertainty in GHI (normal, σ 7.5%), panel price (±20%), consumption (±10%) and diesel price (±25%). Shows the median, 80% interval and share of runs cheaper than diesel.
+- **📐 Sensitivity analysis:** effect of ±30% changes in GHI, panel price, battery price, consumption and house count on the break-even tariff.
+- **🌡️ Thermal effect:** temperature coefficient γ = −0.35%/°C. Using Naryn's January figure of −22°C, output is about 10% above the 25°C rating, allowing for cell heating.
+- **📄 PDF report** and a **som / USD** toggle.
+
+## Calculation Methodology
+
+```
+Panel output (month) = GHI × 0.80 efficiency × 0.4 kW × days × thermal factor
+Demand (month)       = houses × kWh_per_house × (days / 30) × seasonal factor
+Thermal factor       = 1 − 0.0035 × (air temp + 18.75 − 25)
+Panels required      = ceil(January demand / January output per panel × 1.10)
+Battery capacity     = January daily demand × 2 days × 1.15
+System cost          = panels + batteries + inverter (15% of panel cost)
+                       + installation (30% of equipment)
+Break-even tariff    = discounted 25-year costs / discounted 25-year demand
+```
+
+Yearly costs include maintenance (1% of system cost) and battery replacement (every 12 years by default). Payback is calculated against both diesel and the grid, and shown as "25+" if the system never recovers its cost. The cost of buying diesel generators is not counted in payback.
+
+## Limitations
+
+This is an educational model. It has not been validated against operating microgrids. Component prices, the diesel price, the exchange-rate responses and the outage scenario are assumptions or simplifications.
+
+## Data Sources
+
+| Source | What it provides |
+|---|---|
+| **NASA POWER · IRENA** | Monthly solar irradiance (GHI), kWh/m²/day, for each region |
+| **Ministry of Energy of Kyrgyzstan** (from May 2026) | Electricity tariffs: 1.64 som/kWh up to 700 kWh a month, 2.94 above |
+| **National Statistics Committee of KR** (2024) | Average rural household consumption — 232 kWh/month |
+| **volta.kg, bobbystore.kg** | Retail prices for 400 W solar panels |
+| **220.kg** | Retail prices for LiFePO4 batteries |
+| **UNDP** (2024) | Statistics on energy poverty and power outages |
+| **National Bank of the KR** (December 2026) | Exchange rate: 87.45 som per US dollar |
+
+## Tech Stack
+
+The project is deliberately built with **no build step and no backend** — three static HTML files that can be opened directly in a browser or hosted on GitHub Pages.
+
+- Plain **HTML / CSS / JavaScript** (no frameworks)
+- [Chart.js](https://www.chartjs.org/) — generation/demand, Monte Carlo, sensitivity, and thermal-loss charts
+- [jsPDF](https://github.com/parallax/jsPDF) + [html2canvas](https://github.com/niklasvh/html2canvas) — PDF report generation
+- Google Fonts: Unbounded, Space Mono, IBM Plex Sans
+
+## 🌐 Live Demo
+
+The project is live and hosted on GitHub Pages:
+
+👉 **[Launch Live Demo](https://sweriussz.github.io/nomadgrid)**
+
+> No installation or local setup required — run it directly in your browser.
+
+## Repository Structure
+
+```
+nomadgrid/
+├── index.html               # Project landing page
+├── nomadgrid_problem.html   # The problem statement page
+├── nomadgrid_main.html      # The microgrid simulator
+└── README.md
+```
+
+## About the Project
+
+NomadGrid was developed for the **DiscoverX 2026 Science Fair**, where it won **2nd place**. It tests whether solar microgrids can help with unreliable power in Kyrgyzstan's mountain regions, and shows the assumptions behind the answer.
+
+---
+
+<div align="center">
+<sub>🇰🇬 Made for Kyrgyzstan · 2026</sub>
 </div>
