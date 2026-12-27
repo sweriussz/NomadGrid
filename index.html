@@ -549,7 +549,7 @@ footer {
   </h1>
 
   <p class="hero-sub">
-    Первый AI-симулятор автономных микроэнергосетей на <strong style="color:var(--text)">реальных данных Кыргызстана 2025 года</strong>.
+    AI-симулятор автономных микроэнергосетей на <strong style="color:var(--text)">данных и допущениях по Кыргызстану</strong>.
     Рассчитай стоимость, панели, батареи и окупаемость за секунды.
   </p>
 
@@ -565,7 +565,7 @@ footer {
       <div class="stat-note">от Баткена до Нарына</div>
     </div>
     <div class="stat-item">
-      <div class="stat-label">ТАРИФ КГ (МАЙ 2025)</div>
+      <div class="stat-label">ТАРИФ КГ (МАЙ 2026)</div>
       <div class="stat-value" style="color:var(--solar)">1.64</div>
       <div class="stat-note">сом / кВт·ч</div>
     </div>
@@ -577,7 +577,7 @@ footer {
     <div class="stat-item">
       <div class="stat-label">ИСТОЧНИКОВ ДАННЫХ</div>
       <div class="stat-value" style="color:var(--accent3)" id="count-sources">0</div>
-      <div class="stat-note">NASA · Минэнерго · БНС · AKDN</div>
+      <div class="stat-note">NASA · Минэнерго · БНС · поставщики</div>
     </div>
   </div>
 
@@ -608,9 +608,8 @@ footer {
           стоят десятки миллионов сомов. Дизель-генераторы обходятся в
           <strong>~20 сом за кВт·ч</strong> — в 12 раз дороже тарифа сети.
           <br><br>
-          <strong>Автономная микроэнергосеть</strong> меняет всё: окупаемость
-          против дизеля — 5–10 лет, срок службы — 25 лет, выброс CO₂ — почти нулевой.
-          Но никто не считал это для Кыргызстана точно. До сих пор.
+          Может ли помочь автономная солнечная микросеть? По нашим расчётам для 25 домов в Нарыне ей нужен тариф около 39 сом за кВт·ч против ~20 сом у дизеля: пока она не окупается.
+          Симулятор показывает, при каких условиях это может измениться.
         </p>
       </div>
       <div class="problem-cards">
@@ -671,13 +670,13 @@ footer {
         <div class="feature-icon">🎲</div>
         <div class="feature-num">04</div>
         <div class="feature-title">МОНТЕ-КАРЛО (1000 СИМУЛЯЦИЙ)</div>
-        <div class="feature-desc">Оценка диапазона окупаемости с учётом неопределённости: GHI ±15%, цены панелей ±20%, потребление ±10%, дизель ±25%.</div>
+        <div class="feature-desc">Диапазон значений: тариф окупаемости при неопределённости: GHI ±15%, цены панелей ±20%, потребление ±10%, дизель ±25%.</div>
       </div>
       <div class="feature-card thermal reveal reveal-delay-2">
         <div class="feature-icon">🌡️</div>
         <div class="feature-num">05</div>
         <div class="feature-title">ТЕПЛОВЫЕ ПОТЕРИ ПАНЕЛЕЙ</div>
-        <div class="feature-desc">Расчёт температурного коэффициента (γ = −0.35%/°C). При −22°C в Нарыне панели дают на 16.5% больше мощности.</div>
+        <div class="feature-desc">Расчёт температурного коэффициента (γ = −0.35%/°C). При −22°C в Нарыне панели в январе дают примерно на 10% больше (с учётом нагрева ячеек).</div>
       </div>
       <div class="feature-card pdf reveal reveal-delay-3">
         <div class="feature-icon">📄</div>
@@ -706,7 +705,7 @@ footer {
       <div class="step reveal reveal-delay-2">
         <div class="step-num">02</div>
         <div class="step-title">ЗАДАЙ ПАРАМЕТРЫ</div>
-        <div class="step-desc">Количество домов (5–500), месячное потребление, тип панелей. Все значения по умолчанию — реальные данные БНС КР.</div>
+        <div class="step-desc">Количество домов (5–200), месячное потребление, тип панелей. Потребление по умолчанию — данные БНС КР, остальное можно менять, включая курс доллара.</div>
       </div>
       <div class="step reveal reveal-delay-3">
         <div class="step-num">03</div>
@@ -728,13 +727,13 @@ footer {
 <section class="data-section" id="data">
   <div class="section-inner">
     <div class="section-eyebrow">// ИСТОЧНИКИ ДАННЫХ</div>
-    <h2 class="section-title reveal">Модель на<br>верифицированных данных</h2>
+    <h2 class="section-title reveal">Данные и<br>допущения модели</h2>
 
     <div class="data-grid">
       <div class="data-card reveal reveal-delay-1">
-        <div class="data-source">МИНЭНЕРГО КР · МАЙ 2025</div>
+        <div class="data-source">МИНЭНЕРГО КР · С МАЯ 2026</div>
         <div class="data-what">Тарифы электросети</div>
-        <div class="data-detail">1.64 сом/кВт·ч до 700 кВт·ч · 2.94 сом/кВт·ч свыше. Официальный действующий тариф.</div>
+        <div class="data-detail">1.64 сом/кВт·ч до 700 кВт·ч · 2.94 сом/кВт·ч свыше. Действует с мая 2026.</div>
       </div>
       <div class="data-card reveal reveal-delay-2">
         <div class="data-source">NASA POWER · IRENA</div>
@@ -757,9 +756,9 @@ footer {
         <div class="data-detail">~22 500 сом/кВт·ч (~108 000 сом за 4.8 кВт·ч). Розничные цены Бишкека.</div>
       </div>
       <div class="data-card reveal reveal-delay-3">
-        <div class="data-source">World Bank · AKDN</div>
-        <div class="data-what">Верификация — реальные проекты</div>
-        <div class="data-detail">Pamir Energy (Таджикистан), 30 000+ домов. Rural Electrification — 61+ деревня. Наши цифры совпадают.</div>
+        <div class="data-source">ДОПУЩЕНИЯ МОДЕЛИ</div>
+        <div class="data-what">Что ещё не проверено</div>
+        <div class="data-detail">Дизель 20 сом/кВт·ч, реакция цен на курс доллара, замена батарей раз в 12 лет — допущения. Модель не сверена с действующими микросетями.</div>
       </div>
     </div>
   </div>
@@ -776,7 +775,7 @@ footer {
     </h2>
     <p class="cta-sub reveal reveal-delay-1">
       Открой симулятор, выбери регион и получи полный технический расчёт за 30 секунд.
-      Бесплатно. Без регистрации. На реальных данных КР.
+      Бесплатно. Без регистрации. Результаты зависят от допущений.
     </p>
     <div class="reveal reveal-delay-2">
       <a href="nomadgrid_main.html" class="btn-primary" style="font-size:13px;padding:18px 48px;">
@@ -785,7 +784,7 @@ footer {
     </div>
     <div class="cta-note reveal reveal-delay-3">
       <span style="color:var(--accent3)">●</span> NOMADGRID v2.0 — ДАННЫЕ КР 2025<span class="cursor"></span><br>
-      МИНЭНЕРГО КР · БНС · volta.kg · NASA POWER · World Bank · AKDN
+      МИНЭНЕРГО КР · БНС · volta.kg · NASA POWER · ДОПУЩЕНИЯ МОДЕЛИ
     </div>
   </div>
 </section>
@@ -796,7 +795,7 @@ footer {
 <footer>
   <span>NOMADGRID v2.0 — AI MICROGRID SIMULATOR</span>
   <span>🇰🇬 СДЕЛАНО ДЛЯ КЫРГЫЗСТАНА · 2025</span>
-  <span>ИСТОЧНИКИ: МИНЭНЕРГО КР · БНС · NASA POWER · World Bank</span>
+  <span>ИСТОЧНИКИ: МИНЭНЕРГО КР · БНС · NASA POWER</span>
 </footer>
 
 <!-- ============================================================
@@ -818,7 +817,7 @@ footer {
   <div class="overlay-steps" id="ol-steps">
     <div class="overlay-step-line" id="ol-s1"><span class="running">▶</span> Загрузка данных регионов КР...</div>
     <div class="overlay-step-line" id="ol-s2"><span class="ok">✔</span> Инициализация NASA GHI модуля</div>
-    <div class="overlay-step-line" id="ol-s3"><span class="ok">✔</span> Калибровка цен Минэнерго 2025</div>
+    <div class="overlay-step-line" id="ol-s3"><span class="ok">✔</span> Загрузка тарифов Минэнерго 2026</div>
     <div class="overlay-step-line" id="ol-s4"><span class="ok">✔</span> Запуск AI-движка расчётов</div>
   </div>
 </div>
@@ -868,7 +867,7 @@ const statsObserver = new IntersectionObserver((entries) => {
       document.querySelectorAll('.stat-item').forEach(el => el.classList.add('visible'));
       animateCounter(document.getElementById('count-regions'), 7, 1200);
       animateCounter(document.getElementById('count-mc'), 1000, 1600);
-      animateCounter(document.getElementById('count-sources'), 6, 1400);
+      animateCounter(document.getElementById('count-sources'), 4, 1400);
     }
   });
 }, { threshold: 0.3 });
@@ -899,7 +898,7 @@ function launchSimulator(e) {
   const steps = [
     { id:'ol-s1', label:'Загрузка данных регионов КР...', delay:0    },
     { id:'ol-s2', label:'Инициализация NASA GHI модуля', delay:320  },
-    { id:'ol-s3', label:'Калибровка цен Минэнерго 2025', delay:620  },
+    { id:'ol-s3', label:'Загрузка тарифов Минэнерго 2026', delay:620  },
     { id:'ol-s4', label:'Запуск AI-движка расчётов',     delay:900  },
   ];
   const statuses = [
